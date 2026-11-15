@@ -3,6 +3,8 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from fuzzy_engine import RULES, rank, recommend
+
 HERE = Path(__file__).parent
 ICON = HERE / "graduation-hat.png"
 
@@ -279,8 +281,10 @@ with st.sidebar:
 excluded_cities = [c for c, v in cities.items() if v["excluded"]]
 done_codes = set(done_rows["code"])
 pool = courses[courses["semester"] == semester] if semester else courses.iloc[0:0]
+excluded_days_hard = [d for d, v in days.items() if v["excluded"]]
 removed = pd.concat([
     pool[pool["site"].isin(excluded_cities)].assign(reason="City you can't go to"),
+    pool[pool["day"].isin(excluded_days_hard)].assign(reason="Day you can't attend"),
     pool[pool["code"].isin(done_codes)].assign(reason="Already completed"),
 ]).drop_duplicates("code")
 pool = pool[~pool["code"].isin(removed["code"])]
@@ -342,12 +346,40 @@ if st.session_state.get("show_results") and not missing:
     st.divider()
     who = f", {name}" if name else ""
     st.subheader(f"Courses you can take{who}")
-    st.info("The fuzzy ranking is coming next. For now, these are the courses that pass your hard constraints.")
+    ranked = rank(pool, user_input)
+    lectures, seminars = recommend(ranked, n_lectures, n_seminars)
 
-    table = pool[["code", "name", "type", "site", "tracks", "lecturers"]].copy()
-    table["tracks"] = table["tracks"].str.replace(";", ", ")
-    table["lecturers"] = table["lecturers"].str.replace(";", ", ")
-    st.dataframe(table.rename(columns=str.capitalize), hide_index=True, width="stretch")
+    def show(df):
+        t = df[["score", "code", "name", "type", "site", "tracks", "lecturers", "why"]].copy()
+        t["tracks"] = t["tracks"].str.replace(";", ", ")
+        t["lecturers"] = t["lecturers"].str.replace(";", ", ")
+        st.dataframe(
+            t.rename(columns={"why": "Strongest rules"}).rename(columns=str.capitalize),
+            hide_index=True, width="stretch",
+            column_config={"Score": st.column_config.ProgressColumn(
+                "Score", min_value=0, max_value=100, format="%.0f")},
+        )
+
+    st.markdown(f"**Recommended for you:** {len(lectures)} lecture(s) and {len(seminars)} seminar(s)")
+    show(pd.concat([lectures, seminars]).sort_values("score", ascending=False))
+    if len(lectures) < n_lectures or len(seminars) < n_seminars:
+        st.caption("There are fewer matching courses than you asked for.")
+
+    st.markdown("**All courses you can take, ranked**")
+    show(ranked)
+    st.caption("Score 0–100 from a Mamdani fuzzy system (min for AND, max aggregation, centroid). "
+               "Day and assessment only count once the course list has that data.")
+
+    with st.expander("How the score is computed"):
+        st.markdown(
+            "1. For each course we read your degree (0–10) for its **track** (the best one if it has several), "
+            "its **city**, its **day** and its **assessment**, and whether a **preferred professor** teaches it.\n"
+            "2. Each degree is turned into *low / medium / high* memberships (triangles on 0–10).\n"
+            "3. The rules below fire with the strength of their weakest condition (AND = min).\n"
+            "4. The output sets (*very low* … *very high* on 0–100) are cut at that strength, combined (max), "
+            "and the centre of gravity gives the score."
+        )
+        st.markdown("\n".join(f"- IF {r[0].replace(' -> ', ' THEN score is ')}" for r in RULES))
 
     if len(removed):
         with st.expander(f"Removed by your constraints ({len(removed)})"):

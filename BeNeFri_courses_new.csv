@@ -1,0 +1,79 @@
+Name,Track,Place,Type,Evaluation,Day,Start_Time,End_Time,Exam Date,Exam_Start_Time,Exam_End_Time,Professor,Semester
+Fabrication and Prototyping in the LearningLab,T0 - General,Fribourg,Lecture,Mixed,Thursday,13:15,16:00,18.02.2027,8:00,18:00,"Julien Nembrini, Simon Ruffieux",A2026
+User Centered Design,T0 - General,Fribourg,Lecture,Mixed,Monday,14:15,17:00,08.02.2027,14:00,15:00,Denis Lalanne,A2026
+Entrepreneurship for Computer Scientists: From Startup Idea to Working Prototype,T0 - General,Fribourg,Seminar,Continuous,On appointment,,,,,,Philippe Cudré-Mauroux,A2026
+Interdisciplinary Introduction to Legal Tech - a Practical Seminar,T0 - General,Fribourg,Seminar,Continuous,On appointment,,,,,,"Hans-Georg Fill, Mark Drenhaus, Simon Curty",A2026
+Usable Security: The Psychology of IT Security and Data Protection,T0 - General; T2 - Security,Bern,Seminar,Continuous,Tuesday,16:15,18:00,,,,"Malte Elson, Christian Cachin",S2027
+Multimodal User Interfaces,T0 - General; T3 - Visual Computing,Fribourg,Lecture,Mixed,Friday,10:15,13:00,,,,Denis Lalanne,S2027
+Modeling and Scaling of Generative AI Systems,T0 - General; T6 - Data Science,Neuchatel,Lecture,N/A,Tuesday,8:30,12:00,15.12.2026,8:00,12:00,Lydia Chen,A2026
+Seminar Software Engineering,T1 - Distributed Software Systems,Bern,Seminar,Continuous,Tuesday,10:15,12:00,,,,Timo Kehrer,A2026
+Seminar Communication and Distributed Systems,T1 - Distributed Software Systems,Bern,Seminar,Continuous,Not specified,,,,,,Torsten Braun ,A2026
+Software Product Lines,T1 - Distributed Software Systems,Bern,Lecture,Written exam,Not specified,,,16.02.2027,10:00,11:00,Timo Kehrer,A2026
+Scientific Reading in Computer Networks,T1 - Distributed Software Systems,Bern,Seminar,Continuous,On appointment,,,,,,Torsten Braun,A2026
+Scientific Writing in Computer Networks,T1 - Distributed Software Systems,Bern,Seminar,Continuous,On appointment,,,,,,Torsten Braun,A2026
+Advanced Networking and Future Internet,T1 - Distributed Software Systems,Bern,Lecture,N/A,Monday,10:15,13:00,,,,Torsten Braun,S2027
+Seminar Software Engineering,T1 - Distributed Software Systems,Bern,Seminar,Continuous,Thursday,10:15,12:00,,,,Timo Kehrer,S2027
+Compiler Construction,T1 - Distributed Software Systems,Bern,Lecture,,Tuesday,14:15,17:00,,,,Timo Kehrer,S2027
+Seminar Communication and Distributed Systems,T1 - Distributed Software Systems,Bern,Seminar,Continuous,Not specified,,,,,,Torsten Braun ,S2027
+Scientific Reading in Computer Networks,T1 - Distributed Software Systems,Bern,Seminar,Continuous,On appointment,,,,,,Torsten Braun,S2027
+Scientific Writing in Computer Networks,T1 - Distributed Software Systems,Bern,Seminar,Continuous,On appointment,,,,,,Torsten Braun,S2027
+Network Security,T1 - Distributed Software Systems; T2 - Security,Bern,Lecture,,Monday,10:15,13:00,04.01.2027,10:15,11:15,Torsten Braun,A2026
+Seminar Hot Topics in Applied Security,T1 - Distributed Software Systems; T2 - Security,Neuchatel,Seminar,Continuous,Wednesday,8:45,12:00,,,,"Pascal Felber, Valerio Schiavoni",A2026
+Distributed Algorithms,T1 - Distributed Software Systems; T4 - Theory and Logic,Bern,Lecture,,Thursday,14:15,17:00,10-11.02.2027,8:00,18:00,Christian Cachin,A2026
+Seminar Foundations of Dependable Systems I,T1 - Distributed Software Systems; T4 - Theory and Logic,Fribourg,Seminar,Continuous,On appointment,,,,,,Ulrich Ultes-Nitsche,A2026
+Metamodeling,T1 - Distributed Software Systems; T5 - Information Systems and Decision Support,Fribourg,Lecture,,Wednesday,12:15,15:00,,,,Hans-Georg Fill,S2027
+Advanced Software Engineering,T1 - Distributed Software Systems; T6 - Data Science,Fribourg,Lecture,Mixed,Wednesday,9:15,12:00,15.02.2027,16:00,17:00,Andreas Fischer,A2026
+Concurrency: Multi-core Programming and Data Processing,T1 - Distributed Software Systems; T6 - Data Science,Neuchatel,Lecture,Written exam,Thursday,8:15,12:00,,,,Pascal Felber,S2027
+Security: Advanced Topics,T2 - Security,Neuchatel,Lecture,,Wednesday,14:15,18:00,17.02.2027,10:00,12:00,Hervé Sanglard,A2026
+Seminar Cryptography and Data Security,T2 - Security; T4 - Theory and Logic,Bern,Seminar,Continuous,Not specified,,,,,,"Christian Cachin, Ulysse Pavloff, Mirza Ahad Baig ",A2026
+Cryptographic Algorithms,T2 - Security; T4 - Theory and Logic,Neuchatel,Lecture,,Not specified,,,27-29.01.2027,8:00,18:00,Gabriel Andreas Dill ,A2026
+Seminar Cryptography and Data Security,T2 - Security; T4 - Theory and Logic,Bern,Seminar,Continuous,Not specified,,,,,,Christian Cachin ,S2027
+Cryptography,T2 - Security; T4 - Theory and Logic,Bern,Lecture,,Wednesday,14:15,17:00,,,,Christian Cachin,S2027
+Seminar Computer Graphics and Geometry Processing,T3 - Visual Computing,Bern,Seminar,Continuous,Thursday,14:15,16:00,,,,David Bommes,A2026
+3D Geometry Processing,T3 - Visual Computing,Bern,Lecture,,Thursday,9:15,12:00,,,,David Bommes,S2027
+Design and Graphics Programming for Game Development,T3 - Visual Computing,Fribourg,Lecture,,Not specified,,,,,,Maurizio Rigamonti ,S2027
+Applied Optimization,T3 - Visual Computing; T6 - Data Science,Bern,Lecture,Mixed,Not specified,,,,,,David Bommes ,A2026
+Seminar Machine Learning and Artificial Intelligence,T3 - Visual Computing; T6 - Data Science,Bern,Seminar,Continuous,Monday,10:15,12:00,,,,Paolo Favaro,A2026
+Computer Vision,T3 - Visual Computing; T6 - Data Science,Bern,Lecture,Mixed,Monday,14:15,17:00,15.02.2027,9:00,11:00,Paolo Favaro,A2026
+Seminar Pattern Recognition,T3 - Visual Computing; T6 - Data Science,Bern,Seminar,Continuous,Not specified,,,,,,Kaspar Riesen,A2026
+Seminar Generative AI,T3 - Visual Computing; T6 - Data Science,Fribourg,Seminar,Continuous,On appointment,,,,,,"Elena Mugellini, Omar Abou Khaled, Philippe Cudré-Mauroux",A2026
+Seminar Human-Computer Interaction I,T3 - Visual Computing; T6 - Data Science,Fribourg,Seminar,Continuous,On appointment,,,,,,"Denis Lalanne, Julien Nembrini",A2026
+Graph Based Pattern Recognition,T3 - Visual Computing; T6 - Data Science,Bern,Lecture,Written exam,Wednesday,9:15,12:00,,,,Kaspar Riesen,S2027
+Seminar Machine Learning and Artificial Intelligence,T3 - Visual Computing; T6 - Data Science,Bern,Seminar,Continuous,Monday,10:15,12:00,,,,Paolo Favaro,S2027
+Deep Learning,T3 - Visual Computing; T6 - Data Science,Bern,Lecture,Mixed,Monday,14:15,17:00,,,,Paolo Favaro,S2027
+Seminar Applied Optimization,T3 - Visual Computing; T6 - Data Science,Bern,Seminar,Continuous,Not specified,,,,,,David Bommes ,S2027
+Seminar Pattern Recognition,T3 - Visual Computing; T6 - Data Science,Bern,Seminar,Continuous,Not specified,,,,,,Kaspar Riesen ,S2027
+Seminar Human-Centered AI - Human-Computer Interaction meets Artificial Intelligence,T3 - Visual Computing; T6 - Data Science,Fribourg,Seminar,,On appointment,,,,,,"Elena Mugellini, Omar Abou Khaled",S2027
+Seminar Human-Computer Interaction II,T3 - Visual Computing; T6 - Data Science,Fribourg,Seminar,Continuous,On appointment,,,,,,"Denis Lalanne, Julien Nembrini",S2027
+Automata on Infinite Structures,T4 - Theory and Logic,Fribourg,Lecture,,Wednesday,9:15,12:00,10.02.2027,8:00,18:00,Ulrich Ultes-Nitsche,A2026
+Graph Theory,T4 - Theory and Logic,Fribourg,Lecture,,Not specified,,,11.02.2027,10:00,12:00,Clément Dallard,A2026
+Seminar Logic and Theoretical Computer Science,T4 - Theory and Logic,Bern,Seminar,Continuous,Thursday,13:30,15:00,,,,"Thomas Studer, George Metcalfe",A2026
+Algorithm Design,T4 - Theory and Logic,Fribourg,Lecture,,Not specified,,,,,,Clément Dallard,S2027
+Seminar Logic and Theoretical Computer Science,T4 - Theory and Logic,Bern,Seminar,Continuous,Thursday,14:00,15:00,,,,"Thomas Studer, George Metcalfe",S2027
+Machine Learning and Data Mining,T4 - Theory and Logic; T6 - Data Science,Neuchatel,Lecture,Mixed,Not specified,,,11.02.2027,14:00,16:00,Christos Dimitrakakis,A2026
+Reinforcement Learning and Decision Making Under Uncertainty,T4 - Theory and Logic; T6 - Data Science,Neuchatel,Lecture,,Tuesday,8:45,12:00,,,,Christos Dimitrakakis,S2027
+Seminar Advanced Topics in Reinforcement Learning and Decision Making,T4 - Theory and Logic; T6 - Data Science,Neuchatel,Seminar,Continuous,Tuesday,14:15,16:00,,,,"Christos Dimitrakakis, Lydia Chen",S2027
+Mathematical Modeling and Linear Optimization,T5 - Information Systems and Decision Support,Fribourg,Lecture,,Monday,14:15,17:00,12.02.2027,10:00,12:00,Meritxell Pacheco,A2026
+Advanced Topics in Decision Support,T5 - Information Systems and Decision Support,Fribourg,Lecture,Written exam,Wednesday,15:15,18:00,,,,Bernard Ries,S2027
+Choice-based Optimization and its Application to Revenue Management,T5 - Information Systems and Decision Support,Fribourg,Lecture,,Not specified,,,,,,Meritxell Pacheco,S2027
+Design of Governance in Socio-technical Information Systems,T5 - Information Systems and Decision Support,Neuchatel,Lecture,,Monday,14:15,18:00,,,,Alain Sandoz,S2027
+Offline and Online Scheduling: Models and Algorithms,T5 - Information Systems and Decision Support,Neuchatel,Lecture,,Thursday,13:15,16:00,,,,Nour Elhouda Tellache,S2027
+Computing with Words,T5 - Information Systems and Decision Support; T6 - Data Science,Fribourg,Lecture,,Monday,14:15,17:00,15.02.2027,13:00,18:00,Edy Portmann,A2026
+Fuzzy Sets and Systems I,T5 - Information Systems and Decision Support; T6 - Data Science,Fribourg,Lecture,Mixed,Friday,14:15,17:00,19.02.2027,10:00,11:00,Edy Portmann,A2026
+Seminar Life Engineering,T5 - Information Systems and Decision Support; T6 - Data Science,Fribourg,Seminar,Continuous,On appointment,,,,,,Edy Portmann,A2026
+Seminar Urban Computing,T5 - Information Systems and Decision Support; T6 - Data Science,Fribourg,Seminar,Continuous,On appointment,,,,,,Edy Portmann,A2026
+Recommender Systems,T5 - Information Systems and Decision Support; T6 - Data Science,Fribourg,Lecture,Mixed,Monday,9:15,12:00,,,,Luis Terán,S2027
+Computing with Words,T5 - Information Systems and Decision Support; T6 - Data Science,Fribourg,Lecture,,Monday,14:15,17:00,,,,Edy Portmann,S2027
+Fuzzy Sets and Systems II,T5 - Information Systems and Decision Support; T6 - Data Science,Fribourg,Lecture,Mixed,Friday,14:15,17:00,,,,Edy Portmann,S2027
+Seminar Life Engineering,T5 - Information Systems and Decision Support; T6 - Data Science,Fribourg,Seminar,Continuous,On appointment,,,,,,Moreno Colombo,S2027
+Seminar Social Computing,T5 - Information Systems and Decision Support; T6 - Data Science,Fribourg,Seminar,Continuous,On appointment,,,,,,Moreno Colombo,S2027
+Geometry and Topology in Machine Learning,T6 - Data Science,Fribourg,Lecture,,Tuesday,9:15,12:00,09.02.2027,8:00,18:00,"Bastian Grossenbacher-Rieck, Inés García-Redondo",A2026
+Big Data Infrastructures,T6 - Data Science,Fribourg,Lecture,Mixed,Wednesday,14:15,17:00,17.02.2027,14:00,16:00,Philippe Cudré-Mauroux,A2026
+Seminar Trustworthy AI Models and Systems,T6 - Data Science,Neuchatel,Seminar,Continuous,Tuesday,14:15,18:00,,,,"Lydia Chen, Christos Dimitrakakis",A2026
+Topological Data Analysis,T6 - Data Science,Fribourg,Lecture,,Not specified,,,12.02.2027,8:00,18:00,"Bastian Grossenbacher-Rieck, Elena Xinyi Wang",A2026
+Seminar Data Science,T6 - Data Science,Fribourg,Seminar,Continuous,On appointment,,,,,,Mourad Khayati,A2026
+Agentic Systems,T6 - Data Science,Neuchatel,Lecture,,Monday,8:30,12:00,,,,Lydia Chen,S2027
+Geometry and Topology in Machine Learning,T6 - Data Science,Fribourg,Lecture,,Tuesday,9:15,12:00,,,,"Bastian Grossenbacher-Rieck, Inés García-Redondo",S2027
+Topological Data Analysis,T6 - Data Science,Fribourg,Lecture,,Wednesday,9:15,12:00,,,,"Bastian Grossenbacher-Rieck, Elena Xinyi Wang",S2027
+Foundations of Deep Learning,T6 - Data Science,Bern,Lecture,,Tuesday; Thursday,13:15; 09:15,15:00; 10:00,,,,Andrea Agazzi,S2027
+Social Media Analytics,T6 - Data Science,Fribourg,Lecture,,Tuesday,14:15,17:00,,,,Mourad Khayati,S2027

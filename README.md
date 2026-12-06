@@ -23,7 +23,13 @@ python -m streamlit run app.py
 - `BeNeFri_courses_new.csv`: BeNeFri course list (78 courses: name, tracks, city, type, assessment, day, times, exam date, professors, semester)
 - `courses.csv`: older course list, only used to look up course codes
 - `evaluate.py`: evaluation against a crisp baseline; writes `evaluation_results.md`
-- `report/`: final project report (Word and PDF)
 - `.streamlit/config.toml`: colour theme
 
 Run the evaluation with `python evaluate.py`.
+
+## Documents (`docs/`)
+
+- `Midterm_Presentation.pdf`: midterm presentation
+- `Design_Dash.pdf`: Design Dash slides
+- `Evaluation_Report.docx`: Deliverable 5, evaluation of the fuzzy model
+- `Final_Report.docx` / `Final_Report.pdf`: final project report

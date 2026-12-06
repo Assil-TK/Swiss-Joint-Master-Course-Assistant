@@ -1,6 +1,6 @@
 # Fuzzy Course Selection Assistant
 
-> **Final report:** [Final_Report.pdf](Final_Report.pdf) ([Word version](Final_Report.docx))
+> **Final report:** [docs/Final_Report.pdf](docs/Final_Report.pdf) ([Word version](docs/Final_Report.docx))
 >
 > **Live app:** https://swiss-joint-master-course-assistant.streamlit.app
 
@@ -21,7 +21,6 @@ python -m streamlit run app.py
 
 ## Files
 
-- `Final_Report.pdf` / `Final_Report.docx`: final project report
 - `app.py`: the Streamlit interface
 - `fuzzy_engine.py`: the Mamdani engine (membership functions, 14 rules, min/max inference, centroid) and the ranking
 - `data.py`: loads and cleans the course list for the app and the evaluation
@@ -33,7 +32,9 @@ python -m streamlit run app.py
 
 Run the evaluation with `python evaluate.py`.
 
-## Other documents (`docs/`)
+## Documents (`docs/`)
+
+- `Final_Report.pdf` / `Final_Report.docx`: final project report
 
 - `Midterm_Presentation.pdf`: midterm presentation
 - `Design_Dash.pdf`: Design Dash slides

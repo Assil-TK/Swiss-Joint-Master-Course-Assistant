@@ -7,7 +7,7 @@ import data
 from fuzzy_engine import RULES, rank, recommend
 
 HERE = Path(__file__).parent
-ICON = HERE / "graduation-hat.png"
+ICON = HERE / "assets" / "graduation-hat.png"
 
 st.set_page_config(page_title="Fuzzy Course Assistant", page_icon=str(ICON), layout="wide")
 

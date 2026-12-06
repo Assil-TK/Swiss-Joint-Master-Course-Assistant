@@ -1,6 +1,6 @@
 """Load the BeNeFri course list in the format the app and the fuzzy engine use.
 
-Source: BeNeFri_courses_new.csv (name, track, place, type, evaluation, day, times,
+Source: data/BeNeFri_courses_new.csv (name, track, place, type, evaluation, day, times,
 exam date, professors, semester). Course codes come from the older courses.csv,
 matched by course name and semester.
 """
@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 HERE = Path(__file__).parent
+DATA = HERE / "data"
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 ASSESSMENT_NAMES = {
     "Written": "Written exam",
@@ -28,8 +29,8 @@ def normalize_name(name):
 
 
 def load_courses():
-    df = pd.read_csv(HERE / "BeNeFri_courses_new.csv", dtype=str).fillna("")
-    old = pd.read_csv(HERE / "courses.csv", dtype=str).fillna("")
+    df = pd.read_csv(DATA / "BeNeFri_courses_new.csv", dtype=str).fillna("")
+    old = pd.read_csv(DATA / "courses.csv", dtype=str).fillna("")
 
     # Course codes: the same course can have a different code in each semester,
     # so match on name AND semester first, then on name only.

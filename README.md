@@ -18,7 +18,12 @@ python -m streamlit run app.py
 ## Files
 
 - `app.py`: the Streamlit interface
-- `fuzzy_engine.py`: the Mamdani engine (membership functions, rules, centroid) and the ranking
+- `fuzzy_engine.py`: the Mamdani engine (membership functions, 14 rules, min/max inference, centroid) and the ranking
+- `data.py`: loads and cleans the course list for the app and the evaluation
+- `BeNeFri_courses_new.csv`: BeNeFri course list (78 courses: name, tracks, city, type, assessment, day, times, exam date, professors, semester)
+- `courses.csv`: older course list, only used to look up course codes
 - `evaluate.py`: evaluation against a crisp baseline; writes `evaluation_results.md`
-- `courses.csv`: BeNeFri course list (code, name, type, semester, site, tracks, lecturers)
+- `report/`: final project report (Word and PDF)
 - `.streamlit/config.toml`: colour theme
+
+Run the evaluation with `python evaluate.py`.

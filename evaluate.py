@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from data import load_courses
 from fuzzy_engine import infer, rank
 
 HERE = Path(__file__).parent
@@ -22,9 +23,7 @@ DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 ASSESS = ["Written exam", "Oral exam", "Mixed", "Continuous evaluation"]
 HIGH = 7.0
 
-courses = pd.read_csv(HERE / "courses.csv", dtype=str).fillna("")
-courses["track_list"] = courses["tracks"].str.split(";")
-courses["lecturer_list"] = courses["lecturers"].str.split(";")
+courses = load_courses()   # same course list as the app (with days and assessment)
 
 
 def crisp_score(track, place):
@@ -98,11 +97,11 @@ say("")
 
 # ---------- 3. Test students ----------
 profiles = {
-    "A: data scientist, prefers Fribourg, can't go to Neuchâtel":
+    "Assil: data scientist, prefers Fribourg, can't go to Neuchâtel":
         student({"T6": 9, "T5": 7, "T2": 2}, {"Fribourg": 9, "Bern": 4, "Neuchâtel": "x"}),
-    "B: security first, likes Bern, a bit of theory":
+    "Saadet: security first, likes Bern, a bit of theory":
         student({"T2": 9.5, "T4": 6, "T6": 3}, {"Bern": 9, "Fribourg": 6, "Neuchâtel": 3}),
-    "C: undecided, everything medium, one favourite professor":
+    "Shamu: undecided, everything medium, one favourite professor":
         student({t: 5 for t in TRACKS} | {"T3": 7}, {}, profs=["Edy Portmann"]),
 }
 say("## 3. Test students (Autumn 2026)")

@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+import data
 from fuzzy_engine import RULES, rank, recommend
 
 HERE = Path(__file__).parent
@@ -95,11 +96,7 @@ def degree_slider(label, key, first=None):
 
 @st.cache_data
 def load_courses():
-    df = pd.read_csv(HERE / "courses.csv", dtype=str).fillna("")
-    df["track_list"] = df["tracks"].str.split(";")
-    df["lecturer_list"] = df["lecturers"].str.split(";")
-    df["label"] = df["code"] + " – " + df["name"]
-    return df
+    return data.load_courses()
 
 
 courses = load_courses()
@@ -282,11 +279,36 @@ excluded_cities = [c for c, v in cities.items() if v["excluded"]]
 done_codes = set(done_rows["code"])
 pool = courses[courses["semester"] == semester] if semester else courses.iloc[0:0]
 excluded_days_hard = [d for d, v in days.items() if v["excluded"]]
+# Remove courses in cities the student cannot attend
+removed_cities = pool[
+    pool["site"].isin(excluded_cities)
+].assign(reason="City you can't go to")
+
+
+# Remove courses if ANY of their required meeting days
+# is a day the student cannot attend.
+removed_days = pool[
+    pool["day_list"].apply(
+        lambda course_days: any(
+            d in excluded_days_hard for d in course_days
+        )
+    )
+].assign(reason="Day you can't attend")
+
+
+# Remove completed courses
+removed_completed = pool[
+    pool["code"].isin(done_codes)
+].assign(reason="Already completed")
+
+
 removed = pd.concat([
-    pool[pool["site"].isin(excluded_cities)].assign(reason="City you can't go to"),
-    pool[pool["day"].isin(excluded_days_hard)].assign(reason="Day you can't attend"),
-    pool[pool["code"].isin(done_codes)].assign(reason="Already completed"),
+    removed_cities,
+    removed_days,
+    removed_completed
 ]).drop_duplicates("code")
+
+# Keep only courses that passed all hard constraints
 pool = pool[~pool["code"].isin(removed["code"])]
 
 # ---------- Required fields ----------
@@ -350,7 +372,21 @@ if st.session_state.get("show_results") and not missing:
     lectures, seminars = recommend(ranked, n_lectures, n_seminars)
 
     def show(df):
-        t = df[["score", "code", "name", "type", "site", "tracks", "lecturers", "why"]].copy()
+        t = df[
+        [
+            "score",
+            "code",
+            "name",
+            "type",
+            "site",
+            "day",
+            "start_time",
+            "end_time",
+            "tracks",
+            "lecturers",
+            "why"
+        ]
+        ].copy()
         t["tracks"] = t["tracks"].str.replace(";", ", ")
         t["lecturers"] = t["lecturers"].str.replace(";", ", ")
         st.dataframe(
@@ -367,8 +403,12 @@ if st.session_state.get("show_results") and not missing:
 
     st.markdown("**All courses you can take, ranked**")
     show(ranked)
-    st.caption("Score 0–100 from a Mamdani fuzzy system (min for AND, max aggregation, centroid). "
-               "Day and assessment only count once the course list has that data.")
+    st.caption(
+    "Score 0–100 from a Mamdani fuzzy system "
+    "(min for AND, max aggregation, centroid). "
+    "Day and assessment preferences are considered when the data is available. "
+    "Unspecified values are ignored."
+    )
 
     with st.expander("How the score is computed"):
         st.markdown(

@@ -89,15 +89,50 @@ def infer(track, place, day=None, assessment=None, prof=0):
 
 # ---------- Applying it to the course pool ----------
 def course_inputs(row, user):
-    """Read the five inputs for one course (a row of courses.csv) from the user's answers."""
-    track = max((user["tracks"][t]["value"] for t in row["track_list"] if t in user["tracks"]), default=0.0)
-    place = user["cities"].get(row["site"], {}).get("value")
-    place = 5.0 if place is None else place                              # unknown site -> neutral
-    day = user["days"].get(row.get("day", ""), {}).get("value")
-    assessment = user["assessment"].get(row.get("assessment", ""), {}).get("value")
-    prof = int(any(p in user["profs"] for p in row["lecturer_list"]))
-    return dict(track=track, place=place, day=day, assessment=assessment, prof=prof)
+    """Read the fuzzy inputs for one course."""
 
+    # Track interest: use the highest preference among its tracks
+    track = max(
+        (
+            user["tracks"][t]["value"]
+            for t in row["track_list"]
+            if t in user["tracks"]
+        ),
+        default=0.0
+    )
+
+    # City preference
+    place = user["cities"].get(row["site"], {}).get("value")
+    place = 5.0 if place is None else place
+
+    # Day preference: if a course meets on several days, use the average of the
+    # student's degrees for those days (a day marked "Can't attend" already removed it).
+    available_days = [
+        user["days"][d]["value"]
+        for d in row["day_list"]
+        if d in user["days"]
+        and user["days"][d]["value"] is not None
+    ]
+
+    day = sum(available_days) / len(available_days) if available_days else None
+
+    # Assessment preference
+    assessment = user["assessment"].get(
+        row["assessment"], {}
+    ).get("value")
+
+    # Favourite professor
+    prof = int(
+        any(p in user["profs"] for p in row["lecturer_list"])
+    )
+
+    return dict(
+        track=track,
+        place=place,
+        day=day,
+        assessment=assessment,
+        prof=prof
+    )
 
 def rank(pool, user):
     """Return the pool with score, inputs and fired rules, best first."""

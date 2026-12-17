@@ -593,3 +593,27 @@ if st.session_state.get("show_results") and not missing:
                 FEEDBACK_FILE, mode="a", header=not FEEDBACK_FILE.exists(), index=False)
             st.session_state["fb_done"] = answer
             st.rerun()
+
+# ---------- Feedback download (for us, at the bottom of the sidebar) ----------
+def feedback_password():
+    try:
+        return st.secrets.get("feedback_password")
+    except Exception:   # no secrets file (e.g. running locally)
+        return None
+
+
+with st.sidebar:
+    st.divider()
+    with st.expander("Collected feedback"):
+        password = feedback_password()
+        if password and st.text_input("Password", type="password", key="fb_admin_pw") != password:
+            st.caption("Enter the password to see and download the feedback.")
+        elif FEEDBACK_FILE.exists():
+            collected = pd.read_csv(FEEDBACK_FILE)
+            st.metric("Feedback received", len(collected))
+            if len(collected):
+                st.caption(f"Average rating: {collected['rating'].mean():.1f} / 6")
+            st.download_button("Download feedback (CSV)", FEEDBACK_FILE.read_bytes(),
+                               file_name="feedback.csv", mime="text/csv", width="stretch")
+        else:
+            st.metric("Feedback received", 0)

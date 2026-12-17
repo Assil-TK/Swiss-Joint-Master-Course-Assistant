@@ -4,3 +4,4 @@ __pycache__/
 report_work/
 ~$*
 data/feedback.csv
+.streamlit/secrets.toml

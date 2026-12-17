@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 report_work/
 ~$*
+data/feedback.csv

@@ -1,10 +1,13 @@
 from pathlib import Path
 
+import re
+from datetime import datetime, timedelta
+
 import pandas as pd
 import streamlit as st
 
 import data
-from fuzzy_engine import RULES, rank, recommend
+from fuzzy_engine import RULES, rank
 
 HERE = Path(__file__).parent
 ICON = HERE / "assets" / "graduation-hat.png"
@@ -74,7 +77,9 @@ UNITS_NEEDED, ECTS_PER_UNIT, MIN_TRACKS, SPEC_UNITS = 12, 5, 3, 5
 # Preferences are degrees on a continuous 0-10 scale. The words are only guide marks;
 # the fuzzy engine turns the number into membership degrees of Low / Medium / High.
 MARKS = ["Not at all", "Low", "Medium", "High", "Very much"]
-HIGH = 7.0  # from here a track counts as a favourite
+def is_high(v):
+    """A track counts as a favourite as soon as its slider shows "High" or "Very much" (above 6.0)."""
+    return v is not None and word_for(v) in ("High", "Very much")
 
 
 def word_for(v):
@@ -319,7 +324,7 @@ if not semester:
     missing.append("the semester you are planning (tab 2)")
 if units_planned == 0:
     missing.append("at least one lecture or seminar (tab 2)")
-if not any(v["value"] >= HIGH for v in tracks.values()):
+if not any(is_high(v["value"]) for v in tracks.values()):
     missing.append("at least one track at High or above (tab 3)")
 if len(excluded_cities) == len(CITIES):
     missing.append("at least one city you can go to (tab 4)")
@@ -343,7 +348,7 @@ with right:
         st.metric("Courses you can take", "–")
         st.caption("Choose the semester you are planning in tab 2.")
 
-    top_tracks = [f"{k} {TRACKS[k]} ({v['value']:.1f})" for k, v in tracks.items() if v["value"] >= HIGH]
+    top_tracks = [f"{k} {TRACKS[k]} ({v['value']:.1f})" for k, v in tracks.items() if is_high(v["value"])]
     if top_tracks:
         st.markdown("**Your favourite tracks**")
         st.markdown("".join(f'<span class="tag">{t}</span>' for t in top_tracks), unsafe_allow_html=True)
@@ -362,6 +367,89 @@ with right:
                         disabled=bool(missing))
     if clicked:
         st.session_state["show_results"] = True
+    if st.session_state.get("show_results") and not missing:
+        st.info("Here are your courses! Once you have had a look, we would love to hear what you think. "
+                "You can leave your feedback at the bottom of the page.")
+
+# ---------- Timetable and exam clashes (crisp check on the ranked list) ----------
+def parse_time(value):
+    """'09:15' -> minutes after midnight, or None if missing or unreadable."""
+    try:
+        t = datetime.strptime(str(value).strip(), "%H:%M")
+        return t.hour * 60 + t.minute
+    except ValueError:
+        return None
+
+
+def course_sessions(course):
+    """Known teaching sessions of a course as (day, start, end). Unknown days or times are skipped."""
+    days = [d.strip() for d in str(course["day"]).split(";") if d.strip() in DAYS]
+    starts = str(course["start_time"]).split(";")
+    ends = str(course["end_time"]).split(";")
+    sessions = []
+    for i, day in enumerate(days):
+        if i < len(starts) and i < len(ends):
+            start, end = parse_time(starts[i]), parse_time(ends[i])
+            if start is not None and end is not None and start < end:
+                sessions.append((day, start, end))
+    return sessions
+
+
+def teaching_clash(a, b):
+    """Two courses clash if they meet on the same day at overlapping times."""
+    return any(da == db and sa < eb and sb < ea
+               for da, sa, ea in course_sessions(a) for db, sb, eb in course_sessions(b))
+
+
+def exam_dates(value):
+    """Exam dates as a set. Handles '18.02.2027' and ranges such as '27-29.01.2027'."""
+    dates = set()
+    for d1, d2, month, year in re.findall(r"(\d{1,2})-(\d{1,2})\.(\d{1,2})\.(\d{4})", str(value)):
+        try:
+            day = datetime(int(year), int(month), int(d1)).date()
+            last = datetime(int(year), int(month), int(d2)).date()
+        except ValueError:
+            continue
+        while day <= last:
+            dates.add(day)
+            day += timedelta(days=1)
+    for d, month, year in re.findall(r"(?<![\d-])(\d{1,2})\.(\d{1,2})\.(\d{4})", str(value)):
+        try:
+            dates.add(datetime(int(year), int(month), int(d)).date())
+        except ValueError:
+            continue
+    return dates
+
+
+def clashes(a, b):
+    found = []
+    if teaching_clash(a, b):
+        found.append("Teaching-time clash")
+    if exam_dates(a["exam_date"]) & exam_dates(b["exam_date"]):
+        found.append("Exam-date clash")
+    return found
+
+
+def select_without_clashes(ranked, n_lectures, n_seminars):
+    """Go down the fuzzy ranking and take the best courses that don't clash with those already taken.
+    The fuzzy scores are not changed. Returns (selected, skipped with the reason)."""
+    chosen, skipped = [], []
+    n_lec = n_sem = 0
+    for idx, course in ranked.iterrows():
+        is_seminar = course["type"] == "Seminar"
+        if (is_seminar and n_sem >= n_seminars) or (not is_seminar and n_lec >= n_lectures):
+            continue
+        reasons = [f"{', '.join(c)} with {ranked.loc[j, 'name']}"
+                   for j in chosen if (c := clashes(course, ranked.loc[j]))]
+        if reasons:
+            skipped.append({"code": course["code"], "name": course["name"],
+                            "score": course["score"], "reason": "; ".join(reasons)})
+            continue
+        chosen.append(idx)
+        n_sem += is_seminar
+        n_lec += not is_seminar
+    return ranked.loc[chosen], pd.DataFrame(skipped)
+
 
 # ---------- Results ----------
 if st.session_state.get("show_results") and not missing:
@@ -369,37 +457,37 @@ if st.session_state.get("show_results") and not missing:
     who = f", {name}" if name else ""
     st.subheader(f"Courses you can take{who}")
     ranked = rank(pool, user_input)
-    lectures, seminars = recommend(ranked, n_lectures, n_seminars)
+    recommended, skipped = select_without_clashes(ranked, n_lectures, n_seminars)
 
     def show(df):
-        t = df[
-        [
-            "score",
-            "code",
-            "name",
-            "type",
-            "site",
-            "day",
-            "start_time",
-            "end_time",
-            "tracks",
-            "lecturers",
-            "why"
-        ]
-        ].copy()
+        t = df[["score", "code", "name", "type", "site", "day", "start_time", "end_time",
+                "exam_date", "exam_start_time", "exam_end_time", "tracks", "lecturers", "why"]].copy()
         t["tracks"] = t["tracks"].str.replace(";", ", ")
-        t["lecturers"] = t["lecturers"].str.replace(";", ", ")
         st.dataframe(
-            t.rename(columns={"why": "Strongest rules"}).rename(columns=str.capitalize),
+            t.rename(columns={
+                "score": "Score", "code": "Code", "name": "Course", "type": "Type", "site": "City",
+                "day": "Day", "start_time": "Start", "end_time": "End", "exam_date": "Exam date",
+                "exam_start_time": "Exam start", "exam_end_time": "Exam end", "tracks": "Tracks",
+                "lecturers": "Professors", "why": "Strongest rules"}),
             hide_index=True, width="stretch",
             column_config={"Score": st.column_config.ProgressColumn(
                 "Score", min_value=0, max_value=100, format="%.0f")},
         )
 
-    st.markdown(f"**Recommended for you:** {len(lectures)} lecture(s) and {len(seminars)} seminar(s)")
-    show(pd.concat([lectures, seminars]).sort_values("score", ascending=False))
-    if len(lectures) < n_lectures or len(seminars) < n_seminars:
-        st.caption("There are fewer matching courses than you asked for.")
+    n_sel_sem = int((recommended["type"] == "Seminar").sum())
+    n_sel_lec = len(recommended) - n_sel_sem
+    st.markdown(f"**Recommended for you:** {n_sel_lec} lecture(s) and {n_sel_sem} seminar(s), "
+                "with no teaching-time or exam-date clash between them")
+    show(recommended)
+    st.session_state["last_recommended"] = "; ".join(recommended["name"])
+    if n_sel_lec < n_lectures or n_sel_sem < n_seminars:
+        st.warning("Not all the courses you asked for could be chosen without a timetable or exam clash.")
+    if len(skipped):
+        with st.expander(f"Skipped because of a clash ({len(skipped)})"):
+            st.dataframe(skipped.rename(columns={"code": "Code", "name": "Course", "score": "Score",
+                                                 "reason": "Clash"}),
+                         hide_index=True, width="stretch")
+    st.caption("Clashes are only checked when the course data has the day, times or exam date.")
 
     st.markdown("**All courses you can take, ranked**")
     show(ranked)
@@ -428,3 +516,38 @@ if st.session_state.get("show_results") and not missing:
 
     with st.expander("Data sent to the fuzzy engine"):
         st.json(user_input)
+
+# ---------- Feedback ----------
+FEEDBACK_FILE = HERE / "data" / "feedback.csv"
+FEEDBACK_COLUMNS = ["time", "name", "gender", "age", "rating", "comment", "semester", "recommended"]
+STARS = [1, 2, 3, 4, 5, 6]
+
+# Shown only once the student has seen their recommended courses
+if st.session_state.get("show_results") and not missing:
+    st.divider()
+    st.subheader("Tell us what you think")
+    st.caption("Your answers help us evaluate the assistant. Name, gender and age are optional.")
+    with st.form("feedback", clear_on_submit=True):
+        c1, c2, c3 = st.columns([2, 2, 1])
+        fb_name = c1.text_input("Name", value=name or "", placeholder="optional")
+        fb_gender = c2.selectbox("Gender", ["Female", "Male", "Non-binary", "Prefer not to say"],
+                                 index=None, placeholder="optional")
+        fb_age = c3.number_input("Age", min_value=16, max_value=99, value=None, placeholder="optional")
+        fb_rating = st.pills("How useful were the recommendations? (1 to 6 stars) *", STARS,
+                             format_func=lambda n: "★" * n, key="fb_rating")
+        fb_comment = st.text_area("Comment", placeholder="What worked well? What should we improve?")
+        sent = st.form_submit_button("Send feedback", type="primary")
+
+    if sent:
+        if fb_rating is None:
+            st.warning("Please give a star rating before sending.")
+        else:
+            entry = pd.DataFrame([{
+                "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "name": fb_name.strip(), "gender": fb_gender or "", "age": fb_age if fb_age else "",
+                "rating": fb_rating,
+                "comment": fb_comment.strip(), "semester": semester or "",
+                "recommended": st.session_state.get("last_recommended", ""),
+            }], columns=FEEDBACK_COLUMNS)
+            entry.to_csv(FEEDBACK_FILE, mode="a", header=not FEEDBACK_FILE.exists(), index=False)
+            st.success("Thank you! Your feedback was saved.")

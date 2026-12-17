@@ -520,7 +520,6 @@ if st.session_state.get("show_results") and not missing:
 # ---------- Feedback ----------
 FEEDBACK_FILE = HERE / "data" / "feedback.csv"
 FEEDBACK_COLUMNS = ["time", "name", "gender", "age", "rating", "comment", "semester", "recommended"]
-STARS = [1, 2, 3, 4, 5, 6]
 
 # Shown only once the student has seen their recommended courses
 if st.session_state.get("show_results") and not missing:
@@ -530,11 +529,11 @@ if st.session_state.get("show_results") and not missing:
     with st.form("feedback", clear_on_submit=True):
         c1, c2, c3 = st.columns([2, 2, 1])
         fb_name = c1.text_input("Name", value=name or "", placeholder="optional")
-        fb_gender = c2.selectbox("Gender", ["Female", "Male", "Non-binary", "Prefer not to say"],
+        fb_gender = c2.selectbox("Gender", ["Male", "Female"],
                                  index=None, placeholder="optional")
         fb_age = c3.number_input("Age", min_value=16, max_value=99, value=None, placeholder="optional")
-        fb_rating = st.pills("How useful were the recommendations? (1 to 6 stars) *", STARS,
-                             format_func=lambda n: "★" * n, key="fb_rating")
+        st.markdown("How useful were the recommendations? *")
+        fb_rating = st.feedback("stars", key="fb_rating")
         fb_comment = st.text_area("Comment", placeholder="What worked well? What should we improve?")
         sent = st.form_submit_button("Send feedback", type="primary")
 
@@ -545,7 +544,7 @@ if st.session_state.get("show_results") and not missing:
             entry = pd.DataFrame([{
                 "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
                 "name": fb_name.strip(), "gender": fb_gender or "", "age": fb_age if fb_age else "",
-                "rating": fb_rating,
+                "rating": fb_rating + 1,   # st.feedback gives 0-4, saved as 1-5 stars
                 "comment": fb_comment.strip(), "semester": semester or "",
                 "recommended": st.session_state.get("last_recommended", ""),
             }], columns=FEEDBACK_COLUMNS)

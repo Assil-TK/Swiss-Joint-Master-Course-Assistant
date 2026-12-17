@@ -530,6 +530,7 @@ export default function(component) {
     let chosen = (data && data.value) || 0;
     const paint = (n) => stars.forEach((s, i) => s.classList.toggle("on", i < n));
     paint(chosen);
+    if (data && data.locked) { row.classList.add("locked"); return; }
     stars.forEach((s, i) => {
         s.onmouseenter = () => paint(i + 1);
         s.onclick = () => { chosen = i + 1; paint(chosen); setStateValue("rating", chosen); };
@@ -541,6 +542,8 @@ STAR_CSS = """
 .stars { display: flex; gap: 0.35rem; font-size: 1.9rem; line-height: 1; user-select: none; }
 .stars span { cursor: pointer; color: #c9c9c9; transition: color 0.1s; }
 .stars span.on { color: var(--st-primary-color, #e0a000); }
+.stars.locked span { cursor: default; }
+.stars.locked span.on { color: #9e9e9e; }
 """
 star_rating = st.components.v2.component(
     "six_star_rating",
@@ -553,27 +556,40 @@ if st.session_state.get("show_results") and not missing:
     st.divider()
     st.subheader("Tell us what you think")
     st.caption("Your answers help us evaluate the assistant. Name, gender and age are optional.")
-    with st.form("feedback", clear_on_submit=True):
+    done = st.session_state.get("fb_done")   # the saved answer, once the form was sent
+    with st.form("feedback"):
         c1, c2, c3 = st.columns([2, 2, 1])
-        fb_name = c1.text_input("Name", value=name or "", placeholder="optional")
-        fb_gender = c2.selectbox("Gender", ["Male", "Female"],
-                                 index=None, placeholder="optional")
-        fb_age = c3.number_input("Age", min_value=16, max_value=99, value=None, placeholder="optional")
-        st.markdown("How useful were the recommendations? *")
-        fb_rating = star_rating(key="fb_rating", on_rating_change=lambda: None).rating
-        fb_comment = st.text_area("Comment", placeholder="What worked well? What should we improve?")
-        sent = st.form_submit_button("Send feedback", type="primary")
+        if done:   # show the sent answer, greyed out and locked
+            c1.text_input("Name", value=done["name"], disabled=True, key="fb_name_done")
+            c2.selectbox("Gender", [done["gender"] or "-"], disabled=True, key="fb_gender_done")
+            c3.text_input("Age", value=str(done["age"]), disabled=True, key="fb_age_done")
+            st.markdown("How useful were the recommendations? *")
+            star_rating(key="fb_rating_done", data={"value": done["rating"], "locked": True})
+            st.text_area("Comment", value=done["comment"], disabled=True, key="fb_comment_done")
+            st.form_submit_button("Feedback sent", disabled=True)
+        else:
+            fb_name = c1.text_input("Name", value=name or "", placeholder="optional")
+            fb_gender = c2.selectbox("Gender", ["Male", "Female"], index=None, placeholder="optional")
+            fb_age = c3.number_input("Age", min_value=16, max_value=99, value=None, placeholder="optional")
+            st.markdown("How useful were the recommendations? *")
+            fb_rating = star_rating(key="fb_rating", on_rating_change=lambda: None).rating
+            fb_comment = st.text_area("Comment", placeholder="What worked well? What should we improve?")
+            sent = st.form_submit_button("Send feedback", type="primary")
 
-    if sent:
+    if done:
+        st.success("Thank you! Your feedback was saved.")
+    elif sent:
         if fb_rating is None:
             st.warning("Please give a star rating before sending.")
         else:
-            entry = pd.DataFrame([{
+            answer = {
                 "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
                 "name": fb_name.strip(), "gender": fb_gender or "", "age": fb_age if fb_age else "",
                 "rating": fb_rating,
                 "comment": fb_comment.strip(), "semester": semester or "",
                 "recommended": st.session_state.get("last_recommended", ""),
-            }], columns=FEEDBACK_COLUMNS)
-            entry.to_csv(FEEDBACK_FILE, mode="a", header=not FEEDBACK_FILE.exists(), index=False)
-            st.success("Thank you! Your feedback was saved.")
+            }
+            pd.DataFrame([answer], columns=FEEDBACK_COLUMNS).to_csv(
+                FEEDBACK_FILE, mode="a", header=not FEEDBACK_FILE.exists(), index=False)
+            st.session_state["fb_done"] = answer
+            st.rerun()

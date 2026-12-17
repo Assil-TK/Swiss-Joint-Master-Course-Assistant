@@ -521,6 +521,33 @@ if st.session_state.get("show_results") and not missing:
 FEEDBACK_FILE = HERE / "data" / "feedback.csv"
 FEEDBACK_COLUMNS = ["time", "name", "gender", "age", "rating", "comment", "semester", "recommended"]
 
+# Row of 6 clickable stars (Streamlit's own star widget only has 5)
+STAR_JS = """
+export default function(component) {
+    const { parentElement, setStateValue, data } = component;
+    const row = parentElement.querySelector(".stars");
+    const stars = Array.from(row.querySelectorAll("span"));
+    let chosen = (data && data.value) || 0;
+    const paint = (n) => stars.forEach((s, i) => s.classList.toggle("on", i < n));
+    paint(chosen);
+    stars.forEach((s, i) => {
+        s.onmouseenter = () => paint(i + 1);
+        s.onclick = () => { chosen = i + 1; paint(chosen); setStateValue("rating", chosen); };
+    });
+    row.onmouseleave = () => paint(chosen);
+}
+"""
+STAR_CSS = """
+.stars { display: flex; gap: 0.35rem; font-size: 1.9rem; line-height: 1; user-select: none; }
+.stars span { cursor: pointer; color: #c9c9c9; transition: color 0.1s; }
+.stars span.on { color: var(--st-primary-color, #e0a000); }
+"""
+star_rating = st.components.v2.component(
+    "six_star_rating",
+    html='<div class="stars">' + "<span>&#9733;</span>" * 6 + "</div>",
+    css=STAR_CSS, js=STAR_JS,
+)
+
 # Shown only once the student has seen their recommended courses
 if st.session_state.get("show_results") and not missing:
     st.divider()
@@ -532,8 +559,8 @@ if st.session_state.get("show_results") and not missing:
         fb_gender = c2.selectbox("Gender", ["Male", "Female"],
                                  index=None, placeholder="optional")
         fb_age = c3.number_input("Age", min_value=16, max_value=99, value=None, placeholder="optional")
-        fb_rating = st.pills("How useful were the recommendations? (1 = not useful, 6 = very useful) *",
-                             [1, 2, 3, 4, 5, 6], format_func=lambda n: f"{n} \u2605", key="fb_rating")
+        st.markdown("How useful were the recommendations? *")
+        fb_rating = star_rating(key="fb_rating", on_rating_change=lambda: None).rating
         fb_comment = st.text_area("Comment", placeholder="What worked well? What should we improve?")
         sent = st.form_submit_button("Send feedback", type="primary")
 
